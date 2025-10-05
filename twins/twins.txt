@@ -1,0 +1,59 @@
+DIM: 100
+Yes: 2665
+No: 1730
+
+DIM: 200
+Yes: 2665
+No: 986
+
+DIM: 300
+Yes: 2665
+No: 622
+
+DIM: 400
+Yes: 2665
+No: 413
+
+DIM: 500
+Yes: 2665
+No: 267
+
+DIM: 600
+Yes: 2665
+No: 142
+
+DIM: 700
+Yes: 2665
+No: 71
+
+DIM: 800
+Yes: 2665
+No: 0
+
+---------------------------------
+
+
+DIM: 100
+Eliminati: 3601
+
+DIM: 200
+Eliminati: 4345
+
+DIM: 300
+Eliminati: 4709
+
+DIM: 400
+Eliminati: 4918
+
+DIM: 500
+Eliminati: 5064
+
+DIM: 600
+Eliminati: 5189
+
+DIM: 700
+Eliminati: 5260
+
+DIM: 800
+Eliminati: 5331
+Count: 7996

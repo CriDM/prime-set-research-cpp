@@ -1,0 +1,176 @@
+#include <iostream>
+#include <vector>    // include the vector class
+#include <algorithm> // include the reverse function
+#include <fstream>   // include the file stream class
+#include <thread>    // include the thread class
+#include <mutex>     // include the mutex class
+#include <gmp.h>
+#include <gmpxx.h>
+
+using namespace std;
+
+typedef long long ll;
+
+bool checkRules(const vector<ll> &rules, const ll &n) // Eratosthenes's sieve
+{
+    for (const ll &r : rules)
+    {
+        if (r < n && n % r == 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+mutex mtx;
+
+void start(int i, const vector<ll> &prime, int start, int end, const vector<ll> &rules, vector<ll> *decomposed)
+{
+    cout << "\t\t start Thread: " << i << " - " << start << " - " << end << endl;
+    for (int j = start; j < end && j < prime.size(); j++)
+    {
+        if (checkRules(rules, prime[j]))
+        {
+            decomposed->push_back(prime[j]);
+        }
+    }
+
+    ofstream output;
+    output.open("./primeSet/" + to_string(i) + "prime.txt");
+    for (const ll &p : *decomposed)
+    {
+        output << p.get_str() << endl;
+    }
+    output.close();
+}
+
+vector<ll> sanitize(const vector<ll> &prime, const ll &a)
+{
+    vector<ll> rules;
+    for (const ll &p : prime)
+    {
+        if ((p * p) < a)
+        {
+            rules.push_back(p);
+        }
+    }
+    cout << "Prime size: " << prime.size() << " - Rules size: " << rules.size() << endl;
+    cout << "Rules max: " << rules[rules.size() - 1] << " - pow: " << rules[rules.size() - 1] * rules[rules.size() - 1] << endl;
+
+    vector<vector<ll>> decomposed;
+    int divide = 30, size = prime.size() / divide;
+    decomposed.resize(divide + 5);
+    vector<thread> threads;
+
+    for (int i = 0; i <= divide; i++)
+    {
+        threads.push_back(thread(start, i, ref(prime), i * size, (i + 1) * size, ref(rules), &decomposed[i]));
+    }
+
+    for (auto &th : threads)
+    {
+        th.join();
+    }
+
+    cout << "Decomposed: " << decomposed.size() << endl;
+
+    for (int i = 0; i < decomposed.size(); i++)
+    {
+        cout << "Thread: " << i << " - " << decomposed[i].size() << endl
+             << endl;
+    }
+
+    vector<ll> newPrime;
+    for (const auto &d : decomposed)
+    {
+        newPrime.insert(newPrime.end(), d.begin(), d.end());
+    }
+
+    return newPrime;
+}
+
+vector<ll> removeMultiple(const vector<ll> &prime, const ll &max)
+{
+    vector<ll> newPrime;
+    for (const ll &p : prime)
+    {
+        if ((p % max) != 0)
+        {
+            newPrime.push_back(p);
+        }
+    }
+    return newPrime;
+}
+
+vector<ll> generatePrime(vector<ll> prime, vector<ll> generator, int level, const ll &maxLevel, int k = 1)
+{
+    vector<ll> newPrime;
+
+    reverse(prime.begin(), prime.end());
+    prime.push_back(1);
+    prime.push_back(-1);
+
+    ll a = 1;
+    for (const ll &n : generator)
+        a *= n;
+
+    ll max = 0;
+
+    cout << "p: " << prime.size() << endl;
+
+    for (ll i = k; true; i++)
+    {
+        ll nP;
+        for (const ll &p : prime)
+        {
+            nP = (a * i) - p;
+            if (!max && nP > generator.back())
+                max = nP;
+            if (abs(nP - (max * a)) != 1)
+                newPrime.push_back(nP);
+        }
+        if (nP > max * a)
+            break;
+    }
+
+    cout << "Max: " << max << " (multipli presenti)\n";
+    cout << "a: " << a << " (generatore)\n\n";
+
+    generator.push_back(max);
+
+    if (level < maxLevel)
+        newPrime = generatePrime(removeMultiple(newPrime, max), generator, level + 1, maxLevel, 1);
+
+    reverse(newPrime.begin(), newPrime.end());
+    newPrime.push_back(generator[generator.size() - 2]);
+    reverse(newPrime.begin(), newPrime.end());
+
+    if (level == 1)
+    {
+        newPrime = sanitize(newPrime, newPrime.back());
+    }
+    return newPrime;
+}
+
+int main()
+{
+    vector<ll> prime = {};
+    vector<ll> generator = {2, 3};
+    const ll MaxLevel = 8;
+    prime = generatePrime(prime, generator, 1, MaxLevel);
+
+    cout << "start writing" << endl;
+    cout << "Prime: " << prime.size() << endl;
+    cout << "Max: " << prime.back() << endl;
+
+    // ofstream output("prime.txt");
+    // for (const ll &p : prime)
+    // {
+    //     output << p.get_str() << endl;
+    // }
+    // output.close();
+
+    cout << "Output written to prime.txt" << endl;
+    return 0;
+}
