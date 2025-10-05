@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# build outputs
+build/
+**/build/
+multiscala/build/
+twins/build/
+
+# binaries
+multiscala/prime
+twins/twins_generator
+**/outDebug
+
+# generated prime sets / data
+multiscala/primeSet/
+
+# editor / IDE
+.vscode/
+
+# logs
+*.log
+
+# optional: exclude large PDFs from results if you don't want them in the repo
+# result/*.pdf
